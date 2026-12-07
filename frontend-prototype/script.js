@@ -17,7 +17,19 @@ const thirdTransaction = {
   amount: 1000,
 };
 
-const transactions = [firstTransaction, secondTransaction, thirdTransaction];
+const fourthTransaction = {
+  title: "Test4",
+  date: "2026-10-12",
+  category: "Health",
+  amount: -800,
+};
+
+const transactions = [
+  firstTransaction,
+  secondTransaction,
+  thirdTransaction,
+  fourthTransaction,
+];
 
 const incomes = transactions
   .filter((t) => t.amount > 0)
@@ -44,3 +56,30 @@ incomesElement.textContent = formatAmount(incomes);
 
 const expensesElement = document.querySelector('[data-summary="expenses"]');
 expensesElement.textContent = formatAmount(expenses);
+
+const getBiggestExpense = (transactions) => {
+  const transactionsAsc = transactions
+    .filter((t) => t.amount < 0)
+    .sort((a, b) => a.amount - b.amount);
+  return transactionsAsc[0];
+};
+
+const transactionDescElement = document.querySelector(
+  '[data-transactions="description"]',
+);
+
+if (transactions.length === 0) {
+  transactionDescElement.textContent = "No transactions yet";
+} else {
+  const word = transactions.length === 1 ? "transaction" : "transactions";
+
+  const biggestExpense = getBiggestExpense(transactions);
+
+  if (!biggestExpense) {
+    transactionDescElement.textContent = `${transactions.length} ${word} · no expenses`;
+  } else {
+    const { title, amount } = biggestExpense;
+
+    transactionDescElement.textContent = `${transactions.length} ${word} · biggest expense: ${title} (${formatAmount(amount)})`;
+  }
+}
