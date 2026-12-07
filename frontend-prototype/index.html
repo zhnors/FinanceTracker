@@ -287,7 +287,10 @@
         <section class="transactions">
           <div class="transactions__text">
             <h2 class="transactions__title">Last transactions</h2>
-            <p class="transactions__description" data-transactions="description">
+            <p
+              class="transactions__description"
+              data-transactions="description"
+            >
               Check your last transactions
             </p>
           </div>
@@ -302,73 +305,7 @@
               </tr>
             </thead>
 
-            <tbody>
-              <tr class="transactions-table__row">
-                <td class="transactions-table__title">Test1</td>
-                <td>2026-10-01</td>
-                <td>Salary</td>
-                <td
-                  class="transactions-table__amount transactions-table__amount--positive"
-                >
-                  +20000
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    aria-label="More actions"
-                    class="transactions-table__menu-button"
-                  >
-                    <img
-                      src="images/icon-more.svg"
-                      alt=""
-                      class="transactions-table__menu-icon"
-                    />
-                  </button>
-                </td>
-              </tr>
-              <tr class="transactions-table__row">
-                <td class="transactions-table__title">Test2</td>
-                <td>2026-10-08</td>
-                <td>Transport</td>
-                <td class="transactions-table__amount">-350</td>
-                <td>
-                  <button
-                    type="button"
-                    aria-label="More actions"
-                    class="transactions-table__menu-button"
-                  >
-                    <img
-                      src="images/icon-more.svg"
-                      alt=""
-                      class="transactions-table__menu-icon"
-                    />
-                  </button>
-                </td>
-              </tr>
-              <tr class="transactions-table__row">
-                <td class="transactions-table__title">Test3</td>
-                <td>2026-10-05</td>
-                <td>Gift</td>
-                <td
-                  class="transactions-table__amount transactions-table__amount--positive"
-                >
-                  +1000
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    aria-label="More actions"
-                    class="transactions-table__menu-button"
-                  >
-                    <img
-                      src="images/icon-more.svg"
-                      alt=""
-                      class="transactions-table__menu-icon"
-                    />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody data-transactions="list"></tbody>
           </table>
         </section>
       </div>

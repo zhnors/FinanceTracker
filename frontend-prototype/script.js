@@ -83,3 +83,49 @@ if (transactions.length === 0) {
     transactionDescElement.textContent = `${transactions.length} ${word} · biggest expense: ${title} (${formatAmount(amount)})`;
   }
 }
+
+function createTransactionRow(transaction) {
+  const row = document.createElement("tr");
+  row.classList.add("transactions-table__row");
+
+  const titleCell = document.createElement("td");
+  titleCell.classList.add("transactions-table__title");
+  titleCell.textContent = transaction.title;
+
+  const dateCell = document.createElement("td");
+  dateCell.textContent = transaction.date;
+
+  const categoryCell = document.createElement("td");
+  categoryCell.textContent = transaction.category;
+
+  const amountCell = document.createElement("td");
+  amountCell.classList.add("transactions-table__amount");
+  amountCell.classList.toggle(
+    "transactions-table__amount--positive",
+    transaction.amount > 0,
+  );
+  amountCell.textContent = formatAmount(transaction.amount);
+
+  const buttonCell = document.createElement("td");
+  buttonCell.innerHTML = `
+  <button type="button" aria-label="More actions" class="transactions-table__menu-button">
+    <img src="images/icon-more.svg" alt="" class="transactions-table__menu-icon" />
+  </button>`;
+
+  row.append(titleCell, dateCell, categoryCell, amountCell, buttonCell);
+  return row;
+}
+
+const renderTransactions = (transactions) => {
+  const body = document.querySelector('[data-transactions="list"]');
+
+  body.replaceChildren();
+
+  for (const transaction of transactions) {
+    body.append(createTransactionRow(transaction));
+  }
+};
+
+renderTransactions(
+  [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
+);
