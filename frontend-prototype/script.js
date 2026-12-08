@@ -35,31 +35,11 @@ let transactions = [
   fourthTransaction,
 ];
 
-const incomes = transactions
-  .filter((t) => t.amount > 0)
-  .reduce((sum, t) => sum + t.amount, 0);
-
-const expenses = transactions
-  .filter((t) => t.amount < 0)
-  .reduce((sum, t) => sum + t.amount, 0);
-
 const formatAmount = (amount, currency = "₴") => {
   const sign = amount > 0 ? "+" : "";
 
   return `${sign}${amount} ${currency}`;
 };
-
-const calculateBalance = (transactions) =>
-  transactions.reduce((sum, t) => sum + t.amount, 0);
-
-const balanceElement = document.querySelector('[data-summary="balance"]');
-balanceElement.textContent = formatAmount(calculateBalance(transactions));
-
-const incomesElement = document.querySelector('[data-summary="incomes"]');
-incomesElement.textContent = formatAmount(incomes);
-
-const expensesElement = document.querySelector('[data-summary="expenses"]');
-expensesElement.textContent = formatAmount(expenses);
 
 const getBiggestExpense = (transactions) => {
   const transactionsAsc = transactions
@@ -68,23 +48,49 @@ const getBiggestExpense = (transactions) => {
   return transactionsAsc[0];
 };
 
+const balanceElement = document.querySelector('[data-summary="balance"]');
+const incomesElement = document.querySelector('[data-summary="incomes"]');
+const expensesElement = document.querySelector('[data-summary="expenses"]');
+
 const transactionDescElement = document.querySelector(
   '[data-transactions="description"]',
 );
 
-if (transactions.length === 0) {
-  transactionDescElement.textContent = "No transactions yet";
-} else {
-  const word = transactions.length === 1 ? "transaction" : "transactions";
+const tableBody = document.querySelector('[data-transactions="list"]');
 
-  const biggestExpense = getBiggestExpense(transactions);
+function renderSummary(transactions) {
+  const incomes = transactions
+    .filter((t) => t.amount > 0)
+    .reduce((sum, t) => sum + t.amount, 0);
 
-  if (!biggestExpense) {
-    transactionDescElement.textContent = `${transactions.length} ${word} · no expenses`;
+  const expenses = transactions
+    .filter((t) => t.amount < 0)
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const balance = incomes + expenses;
+
+  balanceElement.textContent = formatAmount(balance);
+
+  incomesElement.textContent = formatAmount(incomes);
+
+  expensesElement.textContent = formatAmount(expenses);
+}
+
+function renderDescription(transactions) {
+  if (transactions.length === 0) {
+    transactionDescElement.textContent = "No transactions yet";
   } else {
-    const { title, amount } = biggestExpense;
+    const word = transactions.length === 1 ? "transaction" : "transactions";
 
-    transactionDescElement.textContent = `${transactions.length} ${word} · biggest expense: ${title} (${formatAmount(amount)})`;
+    const biggestExpense = getBiggestExpense(transactions);
+
+    if (!biggestExpense) {
+      transactionDescElement.textContent = `${transactions.length} ${word} · no expenses`;
+    } else {
+      const { title, amount } = biggestExpense;
+
+      transactionDescElement.textContent = `${transactions.length} ${word} · biggest expense: ${title} (${formatAmount(amount)})`;
+    }
   }
 }
 
@@ -122,6 +128,24 @@ function createTransactionRow(transaction) {
   return row;
 }
 
+const renderTransactions = (transactions) => {
+  tableBody.replaceChildren();
+
+  for (const transaction of transactions) {
+    tableBody.append(createTransactionRow(transaction));
+  }
+};
+
+function renderDashboard(transactions) {
+  renderSummary(transactions);
+
+  renderDescription(transactions);
+
+  renderTransactions(
+    [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
+  );
+}
+
 function handleTableClick(event) {
   const deleteButton = event.target.closest(".transactions-table__menu-button");
 
@@ -136,27 +160,13 @@ function handleTableClick(event) {
   if (confirm(`Delete ${transaction.title}?`)) {
     transactions = transactions.filter((t) => t.id !== transId);
 
-    renderTransactions(
-      [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
-    );
+    renderDashboard(transactions);
   }
 }
 
-const tableBody = document.querySelector('[data-transactions="list"]');
-
 tableBody.addEventListener("click", handleTableClick);
 
-const renderTransactions = (transactions) => {
-  tableBody.replaceChildren();
-
-  for (const transaction of transactions) {
-    tableBody.append(createTransactionRow(transaction));
-  }
-};
-
-renderTransactions(
-  [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
-);
+renderDashboard(transactions);
 
 const periodButtons = document.querySelectorAll(".period-tabs__button");
 
