@@ -113,6 +113,7 @@ function createTransactionRow(transaction) {
   </button>`;
 
   row.append(titleCell, dateCell, categoryCell, amountCell, buttonCell);
+
   return row;
 }
 
@@ -129,3 +130,23 @@ const renderTransactions = (transactions) => {
 renderTransactions(
   [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
 );
+
+const periodButtons = document.querySelectorAll(".period-tabs__button");
+
+function handleTabClick(event) {
+  periodButtons.forEach((button) => {
+    button.classList.remove("period-tabs__button--active");
+    button.setAttribute("aria-pressed", "false");
+  });
+
+  const clickedButton = event.currentTarget;
+
+  clickedButton.classList.add("period-tabs__button--active");
+  clickedButton.setAttribute("aria-pressed", "true");
+
+  console.log(clickedButton.dataset.period);
+}
+
+periodButtons.forEach((button) => {
+  button.addEventListener("click", handleTabClick);
+});
