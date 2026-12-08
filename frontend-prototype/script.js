@@ -1,16 +1,19 @@
 const firstTransaction = {
+  id: 1,
   title: "Test1",
   date: "2026-10-01",
   category: "Salary",
   amount: 20000,
 };
 const secondTransaction = {
+  id: 2,
   title: "Test2",
   date: "2026-10-08",
   category: "Transport",
   amount: -350,
 };
 const thirdTransaction = {
+  id: 3,
   title: "Test3",
   date: "2026-10-05",
   category: "Gift",
@@ -18,13 +21,14 @@ const thirdTransaction = {
 };
 
 const fourthTransaction = {
+  id: 4,
   title: "Test4",
   date: "2026-10-12",
   category: "Health",
   amount: -800,
 };
 
-const transactions = [
+let transactions = [
   firstTransaction,
   secondTransaction,
   thirdTransaction,
@@ -87,6 +91,7 @@ if (transactions.length === 0) {
 function createTransactionRow(transaction) {
   const row = document.createElement("tr");
   row.classList.add("transactions-table__row");
+  row.dataset.id = transaction.id;
 
   const titleCell = document.createElement("td");
   titleCell.classList.add("transactions-table__title");
@@ -117,13 +122,35 @@ function createTransactionRow(transaction) {
   return row;
 }
 
-const renderTransactions = (transactions) => {
-  const body = document.querySelector('[data-transactions="list"]');
+function handleTableClick(event) {
+  const deleteButton = event.target.closest(".transactions-table__menu-button");
 
-  body.replaceChildren();
+  if (!deleteButton) return;
+
+  const row = deleteButton.closest("tr");
+
+  const transId = Number(row.dataset.id);
+
+  const transaction = transactions.find((t) => t.id === transId);
+
+  if (confirm(`Delete ${transaction.title}?`)) {
+    transactions = transactions.filter((t) => t.id !== transId);
+
+    renderTransactions(
+      [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
+    );
+  }
+}
+
+const tableBody = document.querySelector('[data-transactions="list"]');
+
+tableBody.addEventListener("click", handleTableClick);
+
+const renderTransactions = (transactions) => {
+  tableBody.replaceChildren();
 
   for (const transaction of transactions) {
-    body.append(createTransactionRow(transaction));
+    tableBody.append(createTransactionRow(transaction));
   }
 };
 
