@@ -194,7 +194,7 @@ button:focus-visible {
     background-color: var(--color-brand-50);
 }
 
-.period-tabs__item + .period-tabs__item .period-tabs__button {
+.period-tabs__item+.period-tabs__item .period-tabs__button {
     border-left: none;
 }
 
@@ -482,6 +482,15 @@ button:focus-visible {
 .transactions-table__menu-icon {
     width: 20px;
     height: 20px;
+}
+
+/* ===== Dialog ===== */
+
+.add-transaction-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 250px;
 }
 
 /* ===== Footer ===== */

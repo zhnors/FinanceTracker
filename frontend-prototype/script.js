@@ -187,3 +187,27 @@ function handleTabClick(event) {
 periodButtons.forEach((button) => {
   button.addEventListener("click", handleTabClick);
 });
+
+const incomeButton = document.querySelector('[data-action="add-income"]');
+
+const expenseButton = document.querySelector('[data-action="add-expense"]');
+
+const cancelButton = document.querySelector('[data-action="cancel"]');
+
+const hiddenType = document.querySelector('[name="type"]');
+
+const formHeader = document.querySelector('[data-dialog-title="transaction"]');
+
+const transDialog = document.querySelector('[data-dialog="transaction"]');
+
+function openTransactionDialog(type) {
+  hiddenType.value = type;
+  formHeader.textContent = `Add ${type}`;
+  transDialog.showModal();
+}
+
+incomeButton.addEventListener("click", () => openTransactionDialog("income"));
+
+expenseButton.addEventListener("click", () => openTransactionDialog("expense"));
+
+cancelButton.addEventListener("click", () => transDialog.close());
