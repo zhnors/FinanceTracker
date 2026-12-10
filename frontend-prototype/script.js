@@ -166,8 +166,6 @@ function handleTableClick(event) {
 
 tableBody.addEventListener("click", handleTableClick);
 
-renderDashboard(transactions);
-
 const periodButtons = document.querySelectorAll(".period-tabs__button");
 
 function handleTabClick(event) {
@@ -242,3 +240,24 @@ function handleFormSubmit(event) {
 }
 
 transForm.addEventListener("submit", handleFormSubmit);
+
+function fakeLoadTransactions() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => resolve(transactions), 1000);
+  });
+}
+
+async function init() {
+  try {
+    transactionDescElement.textContent = "Loading...";
+
+    transactions = await fakeLoadTransactions();
+
+    renderDashboard(transactions);
+  } catch (error) {
+    transactionDescElement.textContent = "Failed to load transactions";
+    console.error(error);
+  }
+}
+
+init();
