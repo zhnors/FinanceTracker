@@ -211,3 +211,34 @@ incomeButton.addEventListener("click", () => openTransactionDialog("income"));
 expenseButton.addEventListener("click", () => openTransactionDialog("expense"));
 
 cancelButton.addEventListener("click", () => transDialog.close());
+
+const transForm = document.querySelector('[data-form="transaction"]');
+
+function handleFormSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(transForm);
+
+  const title = formData.get("title");
+  const date = formData.get("date");
+  const category = formData.get("category");
+  const amount = Number(formData.get("amount"));
+  const type = formData.get("type");
+
+  if (!title.trim()) return;
+
+  const newTransaction = {
+    id: Math.max(0, ...transactions.map((t) => t.id)) + 1,
+    title: title.trim(),
+    date: date,
+    category: category.trim(),
+    amount: type === "expense" ? -amount : amount,
+  };
+
+  transactions = [...transactions, newTransaction];
+
+  renderDashboard(transactions);
+  transForm.reset();
+  transDialog.close();
+}
+
+transForm.addEventListener("submit", handleFormSubmit);
