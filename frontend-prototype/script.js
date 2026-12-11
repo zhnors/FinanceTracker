@@ -1,39 +1,4 @@
-const firstTransaction = {
-  id: 1,
-  title: "Test1",
-  date: "2026-10-01",
-  category: "Salary",
-  amount: 20000,
-};
-const secondTransaction = {
-  id: 2,
-  title: "Test2",
-  date: "2026-10-08",
-  category: "Transport",
-  amount: -350,
-};
-const thirdTransaction = {
-  id: 3,
-  title: "Test3",
-  date: "2026-10-05",
-  category: "Gift",
-  amount: 1000,
-};
-
-const fourthTransaction = {
-  id: 4,
-  title: "Test4",
-  date: "2026-10-12",
-  category: "Health",
-  amount: -800,
-};
-
-let transactions = [
-  firstTransaction,
-  secondTransaction,
-  thirdTransaction,
-  fourthTransaction,
-];
+let transactions = [];
 
 const formatAmount = (amount, currency = "₴") => {
   const sign = amount > 0 ? "+" : "";
@@ -241,17 +206,37 @@ function handleFormSubmit(event) {
 
 transForm.addEventListener("submit", handleFormSubmit);
 
-function fakeLoadTransactions() {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => resolve(transactions), 1000);
-  });
+const API_URL = "http://localhost:5053";
+
+async function loadTransactions() {
+  const response = await fetch(API_URL + "/records");
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data;
+}
+
+function mapRecordToTransaction(record) {
+  return {
+    id: record.id,
+    title: record.title,
+    date: record.date.slice(0, 10),
+    category: record.category,
+    amount: record.recordType === "Expense" ? -record.amount : record.amount,
+  };
 }
 
 async function init() {
   try {
     transactionDescElement.textContent = "Loading...";
 
-    transactions = await fakeLoadTransactions();
+    const records = await loadTransactions();
+
+    transactions = records.map(mapRecordToTransaction);
 
     renderDashboard(transactions);
   } catch (error) {
