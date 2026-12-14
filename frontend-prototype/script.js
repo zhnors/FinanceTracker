@@ -1,39 +1,4 @@
-const firstTransaction = {
-  id: 1,
-  title: "Test1",
-  date: "2026-10-01",
-  category: "Salary",
-  amount: 20000,
-};
-const secondTransaction = {
-  id: 2,
-  title: "Test2",
-  date: "2026-10-08",
-  category: "Transport",
-  amount: -350,
-};
-const thirdTransaction = {
-  id: 3,
-  title: "Test3",
-  date: "2026-10-05",
-  category: "Gift",
-  amount: 1000,
-};
-
-const fourthTransaction = {
-  id: 4,
-  title: "Test4",
-  date: "2026-10-12",
-  category: "Health",
-  amount: -800,
-};
-
-let transactions = [
-  firstTransaction,
-  secondTransaction,
-  thirdTransaction,
-  fourthTransaction,
-];
+let transactions = [];
 
 const formatAmount = (amount, currency = "₴") => {
   const sign = amount > 0 ? "+" : "";
@@ -146,7 +111,7 @@ function renderDashboard(transactions) {
   );
 }
 
-function handleTableClick(event) {
+async function handleTableClick(event) {
   const deleteButton = event.target.closest(".transactions-table__menu-button");
 
   if (!deleteButton) return;
@@ -158,9 +123,17 @@ function handleTableClick(event) {
   const transaction = transactions.find((t) => t.id === transId);
 
   if (confirm(`Delete ${transaction.title}?`)) {
-    transactions = transactions.filter((t) => t.id !== transId);
+    try {
+      await deleteRecord(transId);
 
-    renderDashboard(transactions);
+      transactions = transactions.filter((t) => t.id !== transId);
+
+      renderDashboard(transactions);
+    } catch (error) {
+      console.error(error);
+
+      alert("Failed to delete transaction");
+    }
   }
 }
 
@@ -204,15 +177,15 @@ function openTransactionDialog(type) {
   transDialog.showModal();
 }
 
-incomeButton.addEventListener("click", () => openTransactionDialog("income"));
+incomeButton.addEventListener("click", () => openTransactionDialog("Income"));
 
-expenseButton.addEventListener("click", () => openTransactionDialog("expense"));
+expenseButton.addEventListener("click", () => openTransactionDialog("Expense"));
 
 cancelButton.addEventListener("click", () => transDialog.close());
 
 const transForm = document.querySelector('[data-form="transaction"]');
 
-function handleFormSubmit(event) {
+async function handleFormSubmit(event) {
   event.preventDefault();
   const formData = new FormData(transForm);
 
@@ -224,34 +197,62 @@ function handleFormSubmit(event) {
 
   if (!title.trim()) return;
 
-  const newTransaction = {
-    id: Math.max(0, ...transactions.map((t) => t.id)) + 1,
+  const request = {
     title: title.trim(),
+    amount: amount,
     date: date,
     category: category.trim(),
-    amount: type === "expense" ? -amount : amount,
+    recordType: type,
   };
 
-  transactions = [...transactions, newTransaction];
+  try {
+    const created = await createRecord(request);
 
-  renderDashboard(transactions);
-  transForm.reset();
-  transDialog.close();
+    transactions = [...transactions, mapRecordToTransaction(created)];
+
+    renderDashboard(transactions);
+    transForm.reset();
+    transDialog.close();
+  } catch (error) {
+    console.error(error);
+
+    alert("Failed to save transaction");
+  }
 }
 
 transForm.addEventListener("submit", handleFormSubmit);
 
-function fakeLoadTransactions() {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => resolve(transactions), 1000);
-  });
+const API_URL = "http://localhost:5053";
+
+async function loadTransactions() {
+  const response = await fetch(API_URL + "/records");
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data;
+}
+
+function mapRecordToTransaction(record) {
+  return {
+    id: record.id,
+    title: record.title,
+    date: record.date.slice(0, 10),
+    category: record.category,
+    amount: record.recordType === "Expense" ? -record.amount : record.amount,
+  };
 }
 
 async function init() {
   try {
     transactionDescElement.textContent = "Loading...";
 
-    transactions = await fakeLoadTransactions();
+    const records = await loadTransactions();
+
+    transactions = records.map(mapRecordToTransaction);
 
     renderDashboard(transactions);
   } catch (error) {
@@ -261,3 +262,27 @@ async function init() {
 }
 
 init();
+
+async function createRecord(request) {
+  const response = await fetch(API_URL + "/records", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+async function deleteRecord(id) {
+  const response = await fetch(`${API_URL}/records/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+}
