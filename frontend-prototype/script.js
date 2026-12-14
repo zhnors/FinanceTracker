@@ -131,6 +131,8 @@ async function handleTableClick(event) {
       renderDashboard(transactions);
     } catch (error) {
       console.error(error);
+
+      alert("Failed to delete transaction");
     }
   }
 }
@@ -213,6 +215,8 @@ async function handleFormSubmit(event) {
     transDialog.close();
   } catch (error) {
     console.error(error);
+
+    alert("Failed to save transaction");
   }
 }
 
