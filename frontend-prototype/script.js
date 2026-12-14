@@ -169,15 +169,15 @@ function openTransactionDialog(type) {
   transDialog.showModal();
 }
 
-incomeButton.addEventListener("click", () => openTransactionDialog("income"));
+incomeButton.addEventListener("click", () => openTransactionDialog("Income"));
 
-expenseButton.addEventListener("click", () => openTransactionDialog("expense"));
+expenseButton.addEventListener("click", () => openTransactionDialog("Expense"));
 
 cancelButton.addEventListener("click", () => transDialog.close());
 
 const transForm = document.querySelector('[data-form="transaction"]');
 
-function handleFormSubmit(event) {
+async function handleFormSubmit(event) {
   event.preventDefault();
   const formData = new FormData(transForm);
 
@@ -189,19 +189,25 @@ function handleFormSubmit(event) {
 
   if (!title.trim()) return;
 
-  const newTransaction = {
-    id: Math.max(0, ...transactions.map((t) => t.id)) + 1,
+  const request = {
     title: title.trim(),
+    amount: amount,
     date: date,
     category: category.trim(),
-    amount: type === "expense" ? -amount : amount,
+    recordType: type,
   };
 
-  transactions = [...transactions, newTransaction];
+  try {
+    const created = await createRecord(request);
 
-  renderDashboard(transactions);
-  transForm.reset();
-  transDialog.close();
+    transactions = [...transactions, mapRecordToTransaction(created)];
+
+    renderDashboard(transactions);
+    transForm.reset();
+    transDialog.close();
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 transForm.addEventListener("submit", handleFormSubmit);
@@ -246,3 +252,17 @@ async function init() {
 }
 
 init();
+
+async function createRecord(request) {
+  const response = await fetch(API_URL + "/records", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return await response.json();
+}
