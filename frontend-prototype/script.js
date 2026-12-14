@@ -111,7 +111,7 @@ function renderDashboard(transactions) {
   );
 }
 
-function handleTableClick(event) {
+async function handleTableClick(event) {
   const deleteButton = event.target.closest(".transactions-table__menu-button");
 
   if (!deleteButton) return;
@@ -123,9 +123,15 @@ function handleTableClick(event) {
   const transaction = transactions.find((t) => t.id === transId);
 
   if (confirm(`Delete ${transaction.title}?`)) {
-    transactions = transactions.filter((t) => t.id !== transId);
+    try {
+      await deleteRecord(transId);
 
-    renderDashboard(transactions);
+      transactions = transactions.filter((t) => t.id !== transId);
+
+      renderDashboard(transactions);
+    } catch (error) {
+      console.error(error);
+    }
   }
 }
 
@@ -265,4 +271,14 @@ async function createRecord(request) {
   }
 
   return await response.json();
+}
+
+async function deleteRecord(id) {
+  const response = await fetch(`${API_URL}/records/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
 }
