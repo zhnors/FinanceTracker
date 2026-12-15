@@ -1,19 +1,13 @@
-import { loadTransactions, mapRecordToTransaction, createRecord, deleteRecord } from "./api.js";
+import {
+  loadTransactions,
+  mapRecordToTransaction,
+  createRecord,
+  deleteRecord,
+} from "./api.js";
+
+import { formatAmount, getBiggestExpense } from "./utils.js";
 
 let transactions = [];
-
-const formatAmount = (amount, currency = "₴") => {
-  const sign = amount > 0 ? "+" : "";
-
-  return `${sign}${amount} ${currency}`;
-};
-
-const getBiggestExpense = (transactions) => {
-  const transactionsAsc = transactions
-    .filter((t) => t.amount < 0)
-    .sort((a, b) => a.amount - b.amount);
-  return transactionsAsc[0];
-};
 
 const balanceElement = document.querySelector('[data-summary="balance"]');
 const incomesElement = document.querySelector('[data-summary="incomes"]');
@@ -224,8 +218,6 @@ async function handleFormSubmit(event) {
 
 transForm.addEventListener("submit", handleFormSubmit);
 
-
-
 async function init() {
   try {
     transactionDescElement.textContent = "Loading...";
@@ -242,5 +234,3 @@ async function init() {
 }
 
 init();
-
-
