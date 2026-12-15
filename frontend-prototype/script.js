@@ -1,17 +1,13 @@
+import {
+  loadTransactions,
+  mapRecordToTransaction,
+  createRecord,
+  deleteRecord,
+} from "./api.js";
+
+import { formatAmount, getBiggestExpense } from "./utils.js";
+
 let transactions = [];
-
-const formatAmount = (amount, currency = "₴") => {
-  const sign = amount > 0 ? "+" : "";
-
-  return `${sign}${amount} ${currency}`;
-};
-
-const getBiggestExpense = (transactions) => {
-  const transactionsAsc = transactions
-    .filter((t) => t.amount < 0)
-    .sort((a, b) => a.amount - b.amount);
-  return transactionsAsc[0];
-};
 
 const balanceElement = document.querySelector('[data-summary="balance"]');
 const incomesElement = document.querySelector('[data-summary="incomes"]');
@@ -222,30 +218,6 @@ async function handleFormSubmit(event) {
 
 transForm.addEventListener("submit", handleFormSubmit);
 
-const API_URL = "http://localhost:5053";
-
-async function loadTransactions() {
-  const response = await fetch(API_URL + "/records");
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  const data = await response.json();
-
-  return data;
-}
-
-function mapRecordToTransaction(record) {
-  return {
-    id: record.id,
-    title: record.title,
-    date: record.date.slice(0, 10),
-    category: record.category,
-    amount: record.recordType === "Expense" ? -record.amount : record.amount,
-  };
-}
-
 async function init() {
   try {
     transactionDescElement.textContent = "Loading...";
@@ -262,27 +234,3 @@ async function init() {
 }
 
 init();
-
-async function createRecord(request) {
-  const response = await fetch(API_URL + "/records", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  return await response.json();
-}
-
-async function deleteRecord(id) {
-  const response = await fetch(`${API_URL}/records/${id}`, {
-    method: "DELETE",
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-}
