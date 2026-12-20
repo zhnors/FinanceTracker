@@ -7,19 +7,29 @@ import {
 
 import { formatAmount, getBiggestExpense } from "./utils.js";
 
-let transactions = [];
+import type { Transaction, RecordType, CreateRecordRequest } from "./types.js";
 
-const balanceElement = document.querySelector('[data-summary="balance"]');
-const incomesElement = document.querySelector('[data-summary="incomes"]');
-const expensesElement = document.querySelector('[data-summary="expenses"]');
+function getElement<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) {
+    throw new Error(`Element: ${element} not found`);
+  }
+  return element;
+}
 
-const transactionDescElement = document.querySelector(
+let transactions: Transaction[] = [];
+
+const balanceElement = getElement<HTMLElement>('[data-summary="balance"]');
+const incomesElement = getElement<HTMLElement>('[data-summary="incomes"]');
+const expensesElement = getElement<HTMLElement>('[data-summary="expenses"]');
+
+const transactionDescElement = getElement<HTMLElement>(
   '[data-transactions="description"]',
 );
 
-const tableBody = document.querySelector('[data-transactions="list"]');
+const tableBody = getElement<HTMLTableSectionElement>('[data-transactions="list"]');
 
-function renderSummary(transactions) {
+function renderSummary(transactions: Transaction[]) {
   const incomes = transactions
     .filter((t) => t.amount > 0)
     .reduce((sum, t) => sum + t.amount, 0);
@@ -37,7 +47,7 @@ function renderSummary(transactions) {
   expensesElement.textContent = formatAmount(expenses);
 }
 
-function renderDescription(transactions) {
+function renderDescription(transactions: Transaction[]) {
   if (transactions.length === 0) {
     transactionDescElement.textContent = "No transactions yet";
   } else {
@@ -55,10 +65,10 @@ function renderDescription(transactions) {
   }
 }
 
-function createTransactionRow(transaction) {
+function createTransactionRow(transaction: Transaction) {
   const row = document.createElement("tr");
   row.classList.add("transactions-table__row");
-  row.dataset.id = transaction.id;
+  row.dataset.id = String(transaction.id);
 
   const titleCell = document.createElement("td");
   titleCell.classList.add("transactions-table__title");
@@ -89,7 +99,7 @@ function createTransactionRow(transaction) {
   return row;
 }
 
-const renderTransactions = (transactions) => {
+const renderTransactions = (transactions: Transaction[]) => {
   tableBody.replaceChildren();
 
   for (const transaction of transactions) {
@@ -97,7 +107,7 @@ const renderTransactions = (transactions) => {
   }
 };
 
-function renderDashboard(transactions) {
+function renderDashboard(transactions: Transaction[]) {
   renderSummary(transactions);
 
   renderDescription(transactions);
@@ -107,16 +117,22 @@ function renderDashboard(transactions) {
   );
 }
 
-async function handleTableClick(event) {
+async function handleTableClick(event: MouseEvent) {
+  if (!(event.target instanceof Element)) return;
+
   const deleteButton = event.target.closest(".transactions-table__menu-button");
 
   if (!deleteButton) return;
 
   const row = deleteButton.closest("tr");
 
+   if (!row) return;
+
   const transId = Number(row.dataset.id);
 
   const transaction = transactions.find((t) => t.id === transId);
+
+  if (!transaction) return;
 
   if (confirm(`Delete ${transaction.title}?`)) {
     try {
@@ -135,15 +151,15 @@ async function handleTableClick(event) {
 
 tableBody.addEventListener("click", handleTableClick);
 
-const periodButtons = document.querySelectorAll(".period-tabs__button");
+const periodButtons = document.querySelectorAll<HTMLButtonElement>(".period-tabs__button");
 
-function handleTabClick(event) {
+function handleTabClick(event: MouseEvent) {
   periodButtons.forEach((button) => {
     button.classList.remove("period-tabs__button--active");
     button.setAttribute("aria-pressed", "false");
   });
 
-  const clickedButton = event.currentTarget;
+  const clickedButton = event.currentTarget as HTMLButtonElement;
 
   clickedButton.classList.add("period-tabs__button--active");
   clickedButton.setAttribute("aria-pressed", "true");
@@ -155,19 +171,19 @@ periodButtons.forEach((button) => {
   button.addEventListener("click", handleTabClick);
 });
 
-const incomeButton = document.querySelector('[data-action="add-income"]');
+const incomeButton = getElement<HTMLButtonElement>('[data-action="add-income"]');
 
-const expenseButton = document.querySelector('[data-action="add-expense"]');
+const expenseButton = getElement<HTMLButtonElement>('[data-action="add-expense"]');
 
-const cancelButton = document.querySelector('[data-action="cancel"]');
+const cancelButton = getElement<HTMLButtonElement>('[data-action="cancel"]');
 
-const hiddenType = document.querySelector('[name="type"]');
+const hiddenType = getElement<HTMLInputElement>('[name="type"]');
 
-const formHeader = document.querySelector('[data-dialog-title="transaction"]');
+const formHeader = getElement<HTMLElement>('[data-dialog-title="transaction"]');
 
-const transDialog = document.querySelector('[data-dialog="transaction"]');
+const transDialog = getElement<HTMLDialogElement>('[data-dialog="transaction"]');
 
-function openTransactionDialog(type) {
+function openTransactionDialog(type: RecordType) {
   hiddenType.value = type;
   formHeader.textContent = `Add ${type}`;
   transDialog.showModal();
@@ -179,21 +195,21 @@ expenseButton.addEventListener("click", () => openTransactionDialog("Expense"));
 
 cancelButton.addEventListener("click", () => transDialog.close());
 
-const transForm = document.querySelector('[data-form="transaction"]');
+const transForm = getElement<HTMLFormElement>('[data-form="transaction"]');
 
-async function handleFormSubmit(event) {
+async function handleFormSubmit(event: SubmitEvent) {
   event.preventDefault();
   const formData = new FormData(transForm);
 
-  const title = formData.get("title");
-  const date = formData.get("date");
-  const category = formData.get("category");
+  const title = formData.get("title") as string;
+  const date = formData.get("date") as string;
+  const category = formData.get("category") as string;
   const amount = Number(formData.get("amount"));
-  const type = formData.get("type");
+  const type = formData.get("type") as RecordType;
 
   if (!title.trim()) return;
 
-  const request = {
+  const request: CreateRecordRequest = {
     title: title.trim(),
     amount: amount,
     date: date,
