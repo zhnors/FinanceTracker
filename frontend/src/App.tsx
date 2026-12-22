@@ -1,5 +1,6 @@
 import SummaryCard from "./components/SummaryCard.tsx";
 import Header from "./components/Header.tsx";
+import ActionCard from "./components/ActionCard.tsx";
 
 function App() {
   return (
@@ -90,61 +91,26 @@ function App() {
 
         <div className="actions">
           <ul className="actions__list">
-            <li className="actions__list-item">
-              <button
-                type="button"
-                className="action-card"
-                data-action="add-income"
-              >
-                <img
-                  src="/images/icon-add-income.svg"
-                  alt=""
-                  className="action-card__icon action-card__icon--income"
-                />
-                <span className="action-card__text">
-                  <strong className="action-card__title">Add income</strong>
-                  <span className="action-card__description">
-                    Create an income manually
-                  </span>
-                </span>
-              </button>
-            </li>
+            <ActionCard
+              title="Add income"
+              description="Create an income manually"
+              icon="/images/icon-add-income.svg"
+              variant="income"
+            />
 
-            <li className="actions__list-item">
-              <button
-                type="button"
-                className="action-card"
-                data-action="add-expense"
-              >
-                <img
-                  src="/images/icon-add-expense.svg"
-                  alt=""
-                  className="action-card__icon action-card__icon--expense"
-                />
-                <span className="action-card__text">
-                  <strong className="action-card__title">Add expense</strong>
-                  <span className="action-card__description">
-                    Create an expense manually
-                  </span>
-                </span>
-              </button>
-            </li>
+            <ActionCard
+              title="Add expense"
+              description="Create an expense manually"
+              icon="/images/icon-add-expense.svg"
+              variant="expense"
+            />
 
-            <li className="actions__list-item">
-              <button type="button" className="action-card">
-                <img
-                  src="/images/icon-transfer.svg"
-                  alt=""
-                  className="action-card__icon action-card__icon--transfer"
-                />
-                <span className="action-card__text">
-                  <strong className="action-card__title">Transfer money</strong>
-                  <span className="action-card__description">
-                    Select the amount and make a transfer
-                  </span>
-                </span>
-              </button>
-            </li>
+            <ActionCard
+              title="Transfer money"
+              description="Select the amount and make a transfer"
+              icon="/images/icon-transfer.svg"
+              variant="transfer"
+            />
           </ul>
         </div>
 
