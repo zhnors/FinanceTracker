@@ -1,3 +1,5 @@
+import SummaryCard from "./components/SummaryCard.tsx";
+
 function App() {
   return (
     <>
@@ -130,59 +132,27 @@ function App() {
         </section>
 
         <div className="summary">
-          <article className="summary-card">
-            <h2 className="summary-card__title">Balance</h2>
-            <div className="summary-card__value">
-              <p
-                className="summary-card__amount summary-card__amount--accent"
-                data-summary="balance"
-              >
-                $5,502.45
-              </p>
-              <p className="summary-card__change">
-                <img
-                  src="/images/icon-increase.svg"
-                  alt="Increase"
-                  className="summary-card__change-icon"
-                />
-                12.5%
-              </p>
-            </div>
-          </article>
+          <SummaryCard
+            title="Balance"
+            amount="$5,502.45"
+            change="12.5%"
+            trend="up"
+            isAccent
+          />
 
-          <article className="summary-card">
-            <h2 className="summary-card__title">Incomes</h2>
-            <div className="summary-card__value">
-              <p className="summary-card__amount" data-summary="incomes">
-                $9,450.00
-              </p>
-              <p className="summary-card__change">
-                <img
-                  src="/images/icon-increase.svg"
-                  alt="Increase"
-                  className="summary-card__change-icon"
-                />
-                27%
-              </p>
-            </div>
-          </article>
+          <SummaryCard
+            title="Incomes"
+            amount="$9,450.00"
+            change="27%"
+            trend="up"
+          />
 
-          <article className="summary-card">
-            <h2 className="summary-card__title">Expenses</h2>
-            <div className="summary-card__value">
-              <p className="summary-card__amount" data-summary="expenses">
-                $3,945.55
-              </p>
-              <p className="summary-card__change">
-                <img
-                  src="/images/icon-decrease.svg"
-                  alt="Decrease"
-                  className="summary-card__change-icon"
-                />
-                -15%
-              </p>
-            </div>
-          </article>
+          <SummaryCard
+            title="Expenses"
+            amount="$3,945.55"
+            change="-15%"
+            trend="down"
+          />
         </div>
 
         <div className="actions">
