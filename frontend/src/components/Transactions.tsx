@@ -1,0 +1,30 @@
+function Transactions() {
+  return (
+    <section className="transactions">
+      <div className="transactions__text">
+        <h2 className="transactions__title">Last transactions</h2>
+        <p
+          className="transactions__description"
+          data-transactions="description"
+        >
+          Check your last transactions
+        </p>
+      </div>
+      <table className="transactions-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th aria-label="Actions"></th>
+          </tr>
+        </thead>
+
+        <tbody data-transactions="list"></tbody>
+      </table>
+    </section>
+  );
+}
+
+export default Transactions;

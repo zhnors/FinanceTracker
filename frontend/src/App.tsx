@@ -1,6 +1,10 @@
 import SummaryCard from "./components/SummaryCard.tsx";
 import Header from "./components/Header.tsx";
 import ActionCard from "./components/ActionCard.tsx";
+import CategoryCard from "./components/CategoryCard.tsx";
+import PeriodTabs from "./components/PeriodTabs.tsx";
+import Transactions from "./components/Transactions.tsx";
+import TransactionDialog from "./components/TransactionDialog.tsx";
 
 function App() {
   return (
@@ -10,59 +14,7 @@ function App() {
         <section className="page-title">
           <h1 className="page-title__title">Hello, Mark!</h1>
 
-          <div className="period-tabs">
-            <ul className="period-tabs__list">
-              <li className="period-tabs__item">
-                <button
-                  type="button"
-                  className="period-tabs__button period-tabs__button--active"
-                  aria-pressed="true"
-                  data-period="this-month"
-                >
-                  This month
-                </button>
-              </li>
-              <li className="period-tabs__item">
-                <button
-                  type="button"
-                  className="period-tabs__button"
-                  aria-pressed="false"
-                  data-period="last-month"
-                >
-                  Last month
-                </button>
-              </li>
-              <li className="period-tabs__item">
-                <button
-                  type="button"
-                  className="period-tabs__button"
-                  aria-pressed="false"
-                  data-period="this-year"
-                >
-                  This year
-                </button>
-              </li>
-              <li className="period-tabs__item">
-                <button
-                  type="button"
-                  className="period-tabs__button"
-                  aria-pressed="false"
-                  data-period="last-12-months"
-                >
-                  Last 12 months
-                </button>
-              </li>
-            </ul>
-
-            <button type="button" className="period-tabs__select">
-              <img
-                src="/images/icon-select-period.svg"
-                alt=""
-                className="period-tabs__select-icon"
-              />
-              Select period
-            </button>
-          </div>
+          <PeriodTabs />
         </section>
 
         <div className="summary">
@@ -118,123 +70,26 @@ function App() {
           <section className="categories">
             <h2 className="categories__title">Expenses by category</h2>
             <ul className="categories__list">
-              <li className="category-card">
-                <img
-                  src="/images/icon-rent.svg"
-                  alt=""
-                  className="category-card__icon category-card__icon--rent"
-                />
-                <h3 className="category-card__title">Rent</h3>
-                <p className="category-card__percent">41.35%</p>
-              </li>
-              <li className="category-card">
-                <img
-                  src="/images/icon-entertainment.svg"
-                  alt=""
-                  className="category-card__icon category-card__icon--entertainment"
-                />
-                <h3 className="category-card__title">Entertainment</h3>
-                <p className="category-card__percent">21.51%</p>
-              </li>
-              <li className="category-card">
-                <img
-                  src="/images/icon-food.svg"
-                  alt=""
-                  className="category-card__icon category-card__icon--food"
-                />
-                <h3 className="category-card__title">Food</h3>
-                <p className="category-card__percent">13.47%</p>
-              </li>
-              <li className="category-card">
-                <img
-                  src="/images/icon-transport.svg"
-                  alt=""
-                  className="category-card__icon category-card__icon--transport"
-                />
-                <h3 className="category-card__title">Transport</h3>
-                <p className="category-card__percent">9.97%</p>
-              </li>
-              <li className="category-card">
-                <img
-                  src="/images/icon-health.svg"
-                  alt=""
-                  className="category-card__icon category-card__icon--health"
-                />
-                <h3 className="category-card__title">Health</h3>
-                <p className="category-card__percent">3.35%</p>
-              </li>
+              <CategoryCard title="Rent" percent="41.35%" variant="rent" />
+              <CategoryCard
+                title="Entertainment"
+                percent="21.51%"
+                variant="entertainment"
+              />
+              <CategoryCard title="Food" percent="13.47%" variant="food" />
+              <CategoryCard
+                title="Transport"
+                percent="9.97%"
+                variant="transport"
+              />
+              <CategoryCard title="Health" percent="3.35%" variant="health" />
             </ul>
           </section>
 
-          <section className="transactions">
-            <div className="transactions__text">
-              <h2 className="transactions__title">Last transactions</h2>
-              <p
-                className="transactions__description"
-                data-transactions="description"
-              >
-                Check your last transactions
-              </p>
-            </div>
-            <table className="transactions-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Date</th>
-                  <th>Category</th>
-                  <th>Amount</th>
-                  <th aria-label="Actions"></th>
-                </tr>
-              </thead>
-
-              <tbody data-transactions="list"></tbody>
-            </table>
-          </section>
+          <Transactions />
         </div>
 
-        <dialog data-dialog="transaction">
-          <form data-form="transaction" className="add-transaction-form">
-            <h2 data-dialog-title="transaction"></h2>
-
-            <label htmlFor="title">Title</label>
-            <input
-              type="text"
-              name="title"
-              id="title"
-              required
-              maxLength={100}
-            />
-
-            <label htmlFor="date">Date</label>
-            <input type="date" name="date" id="date" required />
-
-            <label htmlFor="category">Category</label>
-            <input
-              type="text"
-              name="category"
-              id="category"
-              required
-              maxLength={150}
-            />
-
-            <label htmlFor="amount">Amount</label>
-            <input
-              type="number"
-              name="amount"
-              id="amount"
-              required
-              min="0.01"
-              step="0.01"
-            />
-
-            <input type="hidden" name="type" />
-
-            <button type="submit">Save</button>
-            <button type="button" data-action="cancel">
-              Cancel
-            </button>
-          </form>
-        </dialog>
+        <TransactionDialog />
       </main>
       <footer>
         <p>© 2026 FinanceTracker</p>
