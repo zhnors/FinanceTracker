@@ -29,9 +29,15 @@ function Transactions({ transactions }: TransactionsProps) {
         </thead>
 
         <tbody>
-          {transactions.map((transaction) => (
-            <TransactionRow key={transaction.id} transaction={transaction} />
-          ))}
+          {transactions.length === 0 ? (
+            <tr>
+              <td colSpan={5}>No transactions yet</td>
+            </tr>
+          ) : (
+            transactions.map((transaction) => (
+              <TransactionRow key={transaction.id} transaction={transaction} />
+            ))
+          )}
         </tbody>
       </table>
     </section>

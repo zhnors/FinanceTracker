@@ -5,9 +5,20 @@ import CategoryCard from "./components/CategoryCard.tsx";
 import PeriodTabs from "./components/PeriodTabs.tsx";
 import Transactions from "./components/Transactions.tsx";
 import TransactionDialog from "./components/TransactionDialog.tsx";
-import {transactions} from "./data.ts";
+import { transactions } from "./data.ts";
+import { formatAmount } from "./utils.ts";
 
 function App() {
+  const incomes = transactions
+    .filter((t) => t.amount > 0)
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const expenses = transactions
+    .filter((t) => t.amount < 0)
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const balance = incomes + expenses;
+
   return (
     <>
       <Header />
@@ -21,7 +32,7 @@ function App() {
         <div className="summary">
           <SummaryCard
             title="Balance"
-            amount="$5,502.45"
+            amount={formatAmount(balance)}
             change="12.5%"
             trend="up"
             isAccent
@@ -29,14 +40,14 @@ function App() {
 
           <SummaryCard
             title="Incomes"
-            amount="$9,450.00"
+            amount={formatAmount(incomes)}
             change="27%"
             trend="up"
           />
 
           <SummaryCard
             title="Expenses"
-            amount="$3,945.55"
+            amount={formatAmount(expenses)}
             change="-15%"
             trend="down"
           />
@@ -87,7 +98,7 @@ function App() {
             </ul>
           </section>
 
-          <Transactions transactions={transactions}  />
+          <Transactions transactions={transactions} />
         </div>
 
         <TransactionDialog />
