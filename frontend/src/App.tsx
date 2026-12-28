@@ -5,6 +5,7 @@ import CategoryCard from "./components/CategoryCard.tsx";
 import PeriodTabs from "./components/PeriodTabs.tsx";
 import Transactions from "./components/Transactions.tsx";
 import TransactionDialog from "./components/TransactionDialog.tsx";
+import {transactions} from "./data.ts";
 
 function App() {
   return (
@@ -86,7 +87,7 @@ function App() {
             </ul>
           </section>
 
-          <Transactions />
+          <Transactions transactions={transactions}  />
         </div>
 
         <TransactionDialog />
