@@ -1,4 +1,11 @@
-function Transactions() {
+import type { Transaction } from "../types";
+import TransactionRow from "./TransactionRow";
+
+interface TransactionsProps {
+  transactions: Transaction[];
+}
+
+function Transactions({ transactions }: TransactionsProps) {
   return (
     <section className="transactions">
       <div className="transactions__text">
@@ -21,7 +28,17 @@ function Transactions() {
           </tr>
         </thead>
 
-        <tbody data-transactions="list"></tbody>
+        <tbody>
+          {transactions.length === 0 ? (
+            <tr>
+              <td colSpan={5}>No transactions yet</td>
+            </tr>
+          ) : (
+            transactions.map((transaction) => (
+              <TransactionRow key={transaction.id} transaction={transaction} />
+            ))
+          )}
+        </tbody>
       </table>
     </section>
   );
